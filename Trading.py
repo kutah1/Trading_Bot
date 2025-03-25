@@ -4,8 +4,9 @@ import numpy as np
 
 # Initialize MT5
 mt5.initialize()
+#Prepares mt5 API for use allowing retrieval of market data, account info, and execute trades
 
-# Function to fetch historical data
+# Function to fetch historical data for a given symbol, timeframe and number of bars
 def fetch_data(symbol, timeframe, num_bars):
     rates = mt5.copy_rates_from_pos(symbol, timeframe, 0, num_bars)
     data = pd.DataFrame(rates)
@@ -13,8 +14,10 @@ def fetch_data(symbol, timeframe, num_bars):
     return data
 
 # Function to calculate moving averages
+# It creates a rolling window of 10 or 20 periods
 def calculate_moving_averages(data):
-    data['SMA_10'] = data['close'].rolling(window=10).mean()
+    data['SMA_10'] = data['close'].rolling(window=10).mean() 
+    # .mean() calculate mean value for each window
     data['SMA_20'] = data['close'].rolling(window=20).mean()
     return data
 
@@ -22,24 +25,33 @@ def calculate_moving_averages(data):
 def define_signals(data):
     data['Signal'] = np.where(data['SMA_20'] > data['SMA_10'], 'Sell', 'Buy')
     return data
-
+#np.whre creates a new column Signal with Sell or Buy as the values
+# It also checks if the 20 period is greater than the 10-periosd
+ 
 # Function to execute trades
 def execute_trade(signal, symbol, lot_size):
     if signal == 'Sell':
-        mt5.order_send(symbol, mt5.ORDER_TYPE_BUY, lot_size, tp=5, sl=2)
+        mt5.order_send(symbol, mt5.ORDER_TYPE_BUY, lot_size, tp=5, sl=2) #this sends a sell order to mt5
     elif signal == 'Buy':
-        mt5.order_send(symbol, mt5.ORDER_TYPE_SELL, lot_size, tp=5, sl=2)
+        mt5.order_send(symbol, mt5.ORDER_TYPE_SELL, lot_size, tp=5, sl=2) #this sends a buy order to mt5
 
 # Function to apply linear algebra concepts
 def apply_linear_algebra(data):
+
+
+
     #The diff() function calculates the difference between consecutive closing prices in the close column.
     price_changes = data['close'].diff().dropna()
-    
-      # Extract two vectors of price changes:
+    #drop.na() removes all NaN values
+
+
+    # Extract two vectors of price changes:
     # - The first 10 price changes (vector_a)
     # - The next 10 price changes (vector_b)
-    vector_a = price_changes.values[:10]
+    vector_a = price_changes.values[:10] 
     vector_b = price_changes.values[10:20]
+
+    
      # Compute the dot product of the two vectors:
     # - The dot product is the sum of the products of corresponding elements in the two vectors.
     # - It gives a single number that can indicate the relationship between the two vectors.
