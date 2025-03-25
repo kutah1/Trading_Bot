@@ -1,6 +1,6 @@
 import MetaTrader5 as mt5
 import pandas as pd
-import numpy as np
+import numpy as np # numpy makes it easy to compute for large, multi-dimensional arrays and matrices
 
 # Initialize MT5
 mt5.initialize()
@@ -48,10 +48,11 @@ def apply_linear_algebra(data):
     # Extract two vectors of price changes:
     # - The first 10 price changes (vector_a)
     # - The next 10 price changes (vector_b)
-    vector_a = price_changes.values[:10] 
+    # Both vectors are in 10 dimensions
+    vector_a = price_changes.values[:10]  
     vector_b = price_changes.values[10:20]
 
-    
+
      # Compute the dot product of the two vectors:
     # - The dot product is the sum of the products of corresponding elements in the two vectors.
     # - It gives a single number that can indicate the relationship between the two vectors.
